@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地心钻头 - 挖矿生存游戏</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 主界面 -->
+    <div class="main-menu" id="main-menu">
+        <h1 class="game-title">地心钻头</h1>
+        <!-- 主菜单钻头显示 -->
+        <div class="menu-drill-container">
+            <div class="menu-drill">
+                <div class="drill-body"></div>
+                <div class="drill-tip"></div>
+                <div class="drill-center"></div>
+            </div>
+        </div>
+        <div class="menu-buttons">
+            <button class="menu-btn start-btn" id="start-btn">开始游戏</button>
+            <button class="menu-btn lab-btn" id="lab-btn">升级实验室</button>
+            <button class="menu-btn skin-btn" id="skin-btn">钻头仓库</button>
+            <button class="menu-btn settings-btn" id="settings-btn">设置</button>
+        </div>
+        <div class="menu-stats">
+            <div class="stat-item">
+                <span class="stat-label">矿石碎片:</span>
+                <span class="stat-value" id="ore-shards">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">最高深度:</span>
+                <span class="stat-value" id="menu-deepest">0m</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">最高分数:</span>
+                <span class="stat-value" id="menu-highscore">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏容器 -->
+    <div class="game-container" id="game-container" style="display: none;">
+        <!-- 顶部状态栏 -->
+        <div class="status-bar">
+            <!-- 左侧：生存信息 -->
+            <div class="status-section">
+                <div class="status-item">
+                    <span class="status-label">深度:</span>
+                    <span class="status-value" id="depth">0m</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">生命:</span>
+                    <div class="health-container" id="health-container">
+                        <div class="health-icon">❤️</div>
+                        <span class="health-value" id="health">5</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">护盾:</span>
+                    <div class="shield-container" id="shield-container">
+                        <div class="shield-icon">🛡️</div>
+                        <span class="shield-value" id="shield">5</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">护盾技能:</span>
+                    <div class="shield-skill-container" id="shield-skill-container">
+                        <span class="shield-skill-status" id="shield-skill-status">空格键激活</span>
+                        <div class="shield-cooldown-bar" id="shield-cooldown-bar">
+                            <div class="shield-cooldown-fill" id="shield-cooldown-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中间：等级与经验 -->
+            <div class="status-section">
+                <div class="status-item">
+                    <span class="status-label">等级:</span>
+                    <span class="status-value" id="level">1</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">经验:</span>
+                    <div class="exp-bar">
+                        <div class="exp-fill" id="exp-fill"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：分数与操作 -->
+            <div class="status-section">
+                <div class="status-item">
+                    <span class="status-label">分数:</span>
+                    <span class="status-value" id="score">0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">碎片:</span>
+                    <span class="status-value" id="fragments">0</span>
+                </div>
+                <div class="status-item">
+                    <button class="pause-btn" id="pause-btn">⏸️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 已激活技能栏 -->
+        <div class="skills-bar" id="skills-bar">
+            <div class="skills-title">已激活技能:</div>
+            <div class="skills-container" id="skills-container">
+                <!-- 技能图标将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 游戏画布 -->
+        <canvas id="game-canvas" class="game-canvas"></canvas>
+
+        <!-- 游戏结束面板 -->
+        <div class="game-over-panel" id="game-over-panel">
+            <h2>游戏结束</h2>
+            <div class="game-over-stats">
+                <div class="stat-item">
+                    <span class="stat-label">最终深度:</span>
+                    <span class="stat-value" id="final-depth">0m</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">最终分数:</span>
+                    <span class="stat-value" id="final-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">获得碎片:</span>
+                    <span class="stat-value" id="earned-shards">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">历史最高分:</span>
+                    <span class="stat-value" id="high-score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">最深记录:</span>
+                    <span class="stat-value" id="deepest-record">0m</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">矿石碎片:</span>
+                    <span class="stat-value" id="ore-fragments">0</span>
+                </div>
+            </div>
+            <div class="game-over-buttons">
+                <button class="restart-btn" id="restart-btn">立即重开</button>
+                <button class="menu-btn" id="back-to-menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 升级技能面板 -->
+        <div class="level-up-panel" id="level-up-panel">
+            <h2>升级！</h2>
+            <div class="skill-grid" id="skill-grid">
+                <!-- 技能将动态生成 -->
+            </div>
+        </div>
+
+        <!-- 暂停面板 -->
+        <div class="pause-panel" id="pause-panel" style="display: none;">
+            <h2>游戏暂停</h2>
+            <div class="pause-buttons">
+                <button class="restart-btn" id="resume-btn">继续游戏</button>
+                <button class="restart-btn" id="restart-game-btn">重新开始</button>
+                <button class="menu-btn" id="pause-back-to-menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 事件面板 -->
+        <div class="event-panel" id="event-panel">
+            <h2 id="event-title">神秘事件</h2>
+            <p id="event-desc">发现了神秘宝箱！</p>
+            <button class="event-btn" id="event-btn">打开宝箱</button>
+        </div>
+
+        <!-- BOSS战面板 -->
+        <div class="boss-panel" id="boss-panel">
+            <h2 id="boss-name">矿脉守卫</h2>
+            <div class="boss-hp-bar">
+                <div class="boss-hp-fill" id="boss-hp-fill"></div>
+            </div>
+            <p id="boss-desc">击败它解锁下一层矿脉！</p>
+        </div>
+    </div>
+
+    <!-- 升级实验室面板 -->
+    <div class="lab-panel" id="lab-panel" style="display: none;">
+        <div class="panel-header">
+            <h2>升级实验室</h2>
+            <button class="close-btn" id="close-lab-btn">&times;</button>
+        </div>
+        <div class="lab-content">
+            <div class="lab-stats">
+                <div class="stat-item">
+                    <span class="stat-label">矿石碎片:</span>
+                    <span class="stat-value" id="lab-shards">0</span>
+                </div>
+            </div>
+            <div class="upgrade-grid">
+                <div class="upgrade-item" id="upgrade-speed">
+                    <div class="upgrade-name">挖矿速度</div>
+                    <div class="upgrade-desc">提升初始挖矿速度</div>
+                    <div class="upgrade-level">等级: <span id="speed-level">1</span></div>
+                    <div class="upgrade-cost">花费: <span id="speed-cost">10</span> 碎片</div>
+                    <button class="upgrade-btn">升级</button>
+                </div>
+                <div class="upgrade-item" id="upgrade-shield">
+                    <div class="upgrade-name">初始护盾</div>
+                    <div class="upgrade-desc">增加初始护盾数量</div>
+                    <div class="upgrade-level">等级: <span id="shield-level">1</span></div>
+                    <div class="upgrade-cost">花费: <span id="shield-cost">20</span> 碎片</div>
+                    <button class="upgrade-btn">升级</button>
+                </div>
+                <div class="upgrade-item" id="upgrade-skills">
+                    <div class="upgrade-name">技能池</div>
+                    <div class="upgrade-desc">解锁新的技能</div>
+                    <div class="upgrade-level">等级: <span id="skills-level">1</span></div>
+                    <div class="upgrade-cost">花费: <span id="skills-cost">30</span> 碎片</div>
+                    <button class="upgrade-btn">升级</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 钻头仓库面板 -->
+    <div class="skin-panel" id="skin-panel" style="display: none;">
+        <div class="panel-header">
+            <h2>钻头仓库</h2>
+            <button class="close-btn" id="close-skin-btn">&times;</button>
+        </div>
+        <div class="skin-content">
+            <div class="skin-grid" id="skin-grid">
+                <!-- 皮肤将动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 彩蛋提示面板 -->
+    <div class="egg-hint" id="egg-hint" style="display: none;">
+        <h3>🎉 发现彩蛋！</h3>
+        <p id="egg-message">你发现了一个神秘的彩蛋！</p>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
